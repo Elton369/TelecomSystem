@@ -37,6 +37,10 @@ public:
     // Добавление сообщения в лог событий.
     void AppendLog(const QString &message);
 
+signals:
+    // Сигнал: нажата кнопка запуска/остановки клиентов.
+    void StartStopClicked(bool start);
+
 private:
     QQuickWidget *quick_widget_;
 };

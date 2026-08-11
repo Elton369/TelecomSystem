@@ -6,16 +6,34 @@
 #include <QDateTime>
 #include <QVariant>
 
+#include "mainwindow.h"
+
+#include <QQuickWidget>
+#include <QQuickItem>
+#include <QUrl>
+#include <QDateTime>
+#include <QVariant>
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
     quick_widget_(new QQuickWidget(this)) {
 
     setWindowTitle("Telecom Server v1.0");
-    resize(1024, 768);
+    resize(1100, 768);
 
     quick_widget_->setSource(QUrl("qrc:/qml/main.qml"));
     quick_widget_->setResizeMode(QQuickWidget::SizeRootObjectToView);
     setCentralWidget(quick_widget_);
+
+    // Связываем сигнал runningChanged из QML с сигналом StartStopClicked.
+    QObject *root = quick_widget_->rootObject();
+    if (root) {
+        QObject *button = root->findChild<QObject*>("controlButton");
+        if (button) {
+            QObject::connect(button, SIGNAL(toggled(bool)),
+                             this, SIGNAL(StartStopClicked(bool)));
+        }
+    }
 
     AppendLog("Сервер запущен. Порт: 12345.");
 }

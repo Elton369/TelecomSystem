@@ -50,6 +50,9 @@ Rectangle {
 
                 property bool running: false
 
+                // Пользовательский сигнал с другим именем
+                signal toggled(bool running)
+
                 color: running ? accentRed : accentGreen
 
                 Text {
@@ -72,6 +75,7 @@ Rectangle {
 
                     onClicked: {
                         controlButton.running = !controlButton.running
+                        controlButton.toggled(controlButton.running)
                     }
                 }
             }
