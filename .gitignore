@@ -1,0 +1,30 @@
+# Артефакты сборки
+Makefile
+Makefile.Debug
+Makefile.Release
+*.o
+*.obj
+moc_*
+ui_*
+qrc_*
+debug/
+release/
+*.Debug
+*.Release
+
+# Папка build
+build/
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+.qtc_clangd/
+.qtcreator/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
