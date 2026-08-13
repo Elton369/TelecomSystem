@@ -5,19 +5,24 @@
 #include <QUrl>
 #include <QDateTime>
 #include <QVariant>
+#include <QJsonObject>
+
+#include "settingsdialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
-    quick_widget_(new QQuickWidget(this)) {
+    quick_widget_(new QQuickWidget(this)),
+    settings_dialog_(nullptr) {
 
     setWindowTitle("Telecom Server v1.0");
     resize(1100, 768);
 
+    // Загружаем QML-сцену из ресурсов.
     quick_widget_->setSource(QUrl("qrc:/qml/main.qml"));
     quick_widget_->setResizeMode(QQuickWidget::SizeRootObjectToView);
     setCentralWidget(quick_widget_);
 
-    // Связываем сигнал toggled из QML-кнопки с сигналом StartStopClicked.
+    // Подключаем QML-кнопку управления клиентами.
     QObject *root = quick_widget_->rootObject();
     if (root) {
         QObject *button = root->findChild<QObject*>("controlButton");
@@ -25,7 +30,29 @@ MainWindow::MainWindow(QWidget *parent)
             QObject::connect(button, SIGNAL(toggled(bool)),
                              this, SIGNAL(StartStopClicked(bool)));
         }
+
+        // Подключаем QML-кнопку настроек.
+        QObject *settings_button = root->findChild<QObject*>("settingsButton");
+        if (settings_button) {
+            QObject::connect(settings_button, SIGNAL(clicked()),
+                             this, SLOT(OpenSettingsDialog()));
+        }
     }
+}
+
+void MainWindow::OpenSettingsDialog() {
+    // Ленивое создание диалога при первом открытии.
+    if (!settings_dialog_) {
+        settings_dialog_ = new SettingsDialog(this);
+
+        // Пробрасываем конфигурацию дальше — наружу из MainWindow.
+        connect(settings_dialog_, &SettingsDialog::ConfigurationChanged,
+                this, &MainWindow::ConfigurationChanged);
+    }
+
+    // Модальный диалог. Блокирует взаимодействие с главным окном
+    // до закрытия, но не блокирует QTcpServer в другом потоке.
+    settings_dialog_->exec();
 }
 
 void MainWindow::AddClient(const QString &client_id,

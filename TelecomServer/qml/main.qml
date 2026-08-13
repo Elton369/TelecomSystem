@@ -32,6 +32,7 @@ Rectangle {
         // Верхняя панель
         RowLayout {
             Layout.fillWidth: true
+            spacing: 8
 
             Text {
                 text: "Telecom Server"
@@ -41,7 +42,7 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            // Кнопка управления
+            // Кнопка управления клиентами
             Rectangle {
                 id: controlButton
                 objectName: "controlButton"
@@ -51,7 +52,7 @@ Rectangle {
 
                 property bool running: false
 
-                // Пользовательский сигнал с другим именем
+                // Пользовательский сигнал, пробрасывается в C++.
                 signal toggled(bool running)
 
                 color: running ? accentRed : accentGreen
@@ -77,6 +78,40 @@ Rectangle {
                     onClicked: {
                         controlButton.running = !controlButton.running
                         controlButton.toggled(controlButton.running)
+                    }
+                }
+            }
+
+            // Кнопка открытия настроек
+            Rectangle {
+                id: settingsButton
+                objectName: "settingsButton"
+                Layout.preferredWidth: 100
+                Layout.preferredHeight: 30
+                radius: 5
+                color: "#313244"
+
+                // Пользовательский сигнал, пробрасывается в C++.
+                signal clicked()
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "Настройки"
+                    color: textPrimary
+                    font.pixelSize: 12
+                    font.bold: true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+
+                    onEntered: settingsButton.opacity = 0.85
+                    onExited: settingsButton.opacity = 1.0
+
+                    onClicked: {
+                        settingsButton.clicked()
                     }
                 }
             }
@@ -574,11 +609,12 @@ Rectangle {
         }
     }
 
-    // Модели
+    // Модели данных для таблиц.
     ListModel { id: clientsModel }
     ListModel { id: dataModel }
 
-    // Функции
+    // Функции для обновления моделей (вызываются из C++).
+
     function addClient(clientId, ipAddress, port, status) {
         clientsModel.append({ clientId: clientId, ipAddress: ipAddress, port: port, status: status })
     }
