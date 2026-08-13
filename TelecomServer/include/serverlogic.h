@@ -5,18 +5,22 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QMap>
+#include <QHash>
 #include <QJsonObject>
+#include <QDateTime>
+
+#include "dataobject.h"
+#include "clientinfo.h"
 
 // Ядро сетевой логики сервера.
-// Работает в отдельном потоке (QThread), чтобы сетевое
-// взаимодействие не блокировало графический интерфейс.
+// Работает в отдельном потоке (QThread), чтобы не блокировать GUI.
 //
 // Отвечает за:
 // - приём входящих подключений (QTcpServer, порт 12345);
-// - хранение активных сокетов в QMap<QString, QTcpSocket*>;
-// - чтение и парсинг JSON-данных от клиентов;
-// - отправку подтверждений (ConnectionAck) и управляющих команд
-//   (StartCommand, StopCommand, Configuration);
+// - хранение клиентов в QMap<QString, ClientInfo>;
+// - накопление входящих данных в буферах и разбор
+//   newline-delimited JSON-пакетов;
+// - отправку ConnectionAck, StartCommand, StopCommand, Configuration;
 // - оповещение GUI через сигналы.
 class ServerLogic : public QObject {
     Q_OBJECT
@@ -25,61 +29,73 @@ public:
     explicit ServerLogic(QObject *parent = nullptr);
     ~ServerLogic() override;
 
-    // Запуск сервера на указанном порту.
-    void StartServer(quint16 port);
+    // Инициализация QTcpServer в текущем потоке.
+    // Должна вызываться после запуска рабочего потока.
+    void Initialize();
 
-    // Остановка сервера, отключение всех клиентов.
-    void StopServer();
+    // Запуск прослушивания порта.
+    Q_INVOKABLE void StartServer(quint16 port);
 
-    // Отправка команды старта всем подключённым клиентам.
-    void SendStartToAll();
+    // Остановка сервера.
+    Q_INVOKABLE void StopServer();
 
-    // Отправка команды остановки всем подключённым клиентам.
-    void SendStopToAll();
+    // Отправка команды старта всем клиентам.
+    Q_INVOKABLE void SendStartToAll();
 
-    // Отправка конфигурации пороговых значений всем клиентам.
-    void SendConfigurationToAll(const QJsonObject &config);
+    // Отправка команды остановки всем клиентам.
+    Q_INVOKABLE void SendStopToAll();
+
+    // Отправка конфигурации всем клиентам.
+    Q_INVOKABLE void SendConfigurationToAll(const QJsonObject &config);
 
 signals:
-    // Сигнал: клиент подключился.
+    // Клиент подключился.
     void ClientConnected(const QString &client_id,
                          const QString &ip_address,
                          int port);
 
-    // Сигнал: клиент отключился.
+    // Клиент отключился.
     void ClientDisconnected(const QString &client_id);
 
-    // Сигнал: получены данные от клиента.
-    void DataReceived(const QString &client_id,
-                      const QString &type,
-                      const QString &parsed_content,
-                      const QDateTime &timestamp);
+    // Получены данные от клиента.
+    void DataReceived(const DataObject &data);
 
-    // Сигнал: сообщение для лога.
+    // Сообщение для лога.
     void LogMessage(const QString &message);
 
 private slots:
     // Обработка нового входящего подключения.
     void OnNewConnection();
 
-    // Обработка готовности данных от клиента.
+    // Обработка данных от клиента.
     void OnReadyRead();
 
     // Обработка отключения клиента.
     void OnClientDisconnected();
 
 private:
-    // Генерация уникального идентификатора клиента.
+    // Генерация уникального ID клиента.
     QString GenerateClientId();
 
-    // Отправка JSON-сообщения клиенту.
+    // Поиск ID клиента по сокету через QHash.
+    QString FindClientIdBySocket(QTcpSocket *socket) const;
+
+    // Отправка JSON с newline-разделителем.
     void SendJsonToClient(QTcpSocket *socket, const QJsonObject &json);
 
-    // Парсинг содержимого данных в строку для отображения.
+    // Разбор одного полного JSON-пакета.
+    void ProcessJsonPacket(const QString &client_id,
+                           const QByteArray &packet);
+
+    // Парсинг содержимого JSON в строку для таблицы.
     QString ParseDataContent(const QJsonObject &json, const QString &type);
 
+    // Валидация JSON по типу данных.
+    bool ValidateJson(const QJsonObject &json, QString *error_message) const;
+
     QTcpServer *server_;
-    QMap<QString, QTcpSocket*> clients_;
+    QMap<QString, ClientInfo> clients_;
+    QHash<QTcpSocket*, QString> socket_to_client_id_;
     int next_client_id_;
 };
 

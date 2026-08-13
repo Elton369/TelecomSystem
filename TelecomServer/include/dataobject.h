@@ -4,9 +4,10 @@
 #include <QString>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QMetaType>
 
-// Пакет данных, полученный от клиента и подготовленный для отображения
-// в таблице данных сервера.
+// Пакет данных, полученный от клиента и подготовленный
+// для отображения в таблице данных сервера.
 struct DataObject {
     // Идентификатор клиента-отправителя.
     QString client_id;
@@ -15,15 +16,17 @@ struct DataObject {
     QString type;
 
     // Распарсенное содержимое для отображения в таблице.
-    // Для NetworkMetrics и DeviceStatus — значения ключей через запятую.
-    // Для Log — текст сообщения.
     QString parsed_content;
 
     // Временная метка получения пакета.
     QDateTime timestamp;
 
-    // Исходный JSON-объект для возможной дальнейшей обработки.
+    // Исходный JSON для возможной дальнейшей обработки.
     QJsonObject raw_json;
 };
+
+// Регистрация типа для передачи через queued connection
+// между потоками (ServerLogic -> GUI).
+Q_DECLARE_METATYPE(DataObject)
 
 #endif  // DATAOBJECT_H

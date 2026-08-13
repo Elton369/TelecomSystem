@@ -6,14 +6,6 @@
 #include <QDateTime>
 #include <QVariant>
 
-#include "mainwindow.h"
-
-#include <QQuickWidget>
-#include <QQuickItem>
-#include <QUrl>
-#include <QDateTime>
-#include <QVariant>
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
     quick_widget_(new QQuickWidget(this)) {
@@ -25,7 +17,7 @@ MainWindow::MainWindow(QWidget *parent)
     quick_widget_->setResizeMode(QQuickWidget::SizeRootObjectToView);
     setCentralWidget(quick_widget_);
 
-    // Связываем сигнал runningChanged из QML с сигналом StartStopClicked.
+    // Связываем сигнал toggled из QML-кнопки с сигналом StartStopClicked.
     QObject *root = quick_widget_->rootObject();
     if (root) {
         QObject *button = root->findChild<QObject*>("controlButton");
@@ -34,8 +26,6 @@ MainWindow::MainWindow(QWidget *parent)
                              this, SIGNAL(StartStopClicked(bool)));
         }
     }
-
-    AppendLog("Сервер запущен. Порт: 12345.");
 }
 
 void MainWindow::AddClient(const QString &client_id,

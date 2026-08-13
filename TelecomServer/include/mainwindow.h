@@ -39,9 +39,11 @@ public:
 
 signals:
     // Сигнал: нажата кнопка запуска/остановки клиентов.
+    // true — запустить, false — остановить.
     void StartStopClicked(bool start);
 
 private:
+    // Виджет для отображения QML-сцены внутри QMainWindow.
     QQuickWidget *quick_widget_;
 };
 

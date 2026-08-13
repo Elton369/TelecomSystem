@@ -44,6 +44,7 @@ Rectangle {
             // Кнопка управления
             Rectangle {
                 id: controlButton
+                objectName: "controlButton"
                 Layout.preferredWidth: 150
                 Layout.preferredHeight: 30
                 radius: 5
