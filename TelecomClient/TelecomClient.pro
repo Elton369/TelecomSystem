@@ -2,7 +2,7 @@ QT       += core network
 QT       -= gui
 TARGET   = TelecomClient
 TEMPLATE = app
-CONFIG   += c++17 cmd
+CONFIG   += c++17 console
 
 INCLUDEPATH += $$PWD/include
 

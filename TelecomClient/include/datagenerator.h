@@ -19,9 +19,20 @@
 // - длинные: 200+ символов.
 class DataGenerator {
 public:
+    // Генерирует JSON с метриками сети.
     static QJsonObject GenerateNetworkMetrics();
+
+    // Генерирует JSON со статусом устройства.
     static QJsonObject GenerateDeviceStatus();
+
+    // Генерирует JSON с текстовым логом.
     static QJsonObject GenerateLog();
+
+    // Генерирует предупреждающий Log при превышении порога.
+    static QJsonObject GenerateWarningLog(const QString &message);
+
+    // Генерирует случайную строку заданной длины.
+    static QString GenerateRandomString(int length);
 };
 
 #endif  // DATAGENERATOR_H
