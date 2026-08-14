@@ -1,18 +1,16 @@
 # Артефакты сборки
 Makefile
-Makefile.Debug
-Makefile.Release
+Makefile.*
 *.o
 *.obj
 moc_*
 ui_*
 qrc_*
 debug/
-release/
 *.Debug
 *.Release
 
-# Папка build
+# Рабочая папка Qt Creator / qmake
 build/
 
 # Qt Creator
